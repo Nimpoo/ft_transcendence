@@ -11,6 +11,7 @@ import CountUp from "react-countup"
 import Image from "next/image"
 import FriendsList from "@/components/FriendsList"
 import HistoryExtended from "@/components/HistoryExtended"
+import { API_URL, getAssetUrl } from "@/lib/api"
 
 function UserProfile({ params }: { params: { login: string } }): React.JSX.Element {
 	const router = useRouter()
@@ -29,7 +30,7 @@ function UserProfile({ params }: { params: { login: string } }): React.JSX.Eleme
 
 	useEffect(() => {
 		const handleFetch = async () => {
-			const response = await fetch(`https://${window.location.hostname}:8000/users/get/?login=${encodeURIComponent(params.login)}`)
+			const response = await fetch(`${API_URL}/api/users/get/?login=${encodeURIComponent(params.login)}`)
 
 			if (response.ok)
 			{
@@ -112,7 +113,7 @@ function UserProfile({ params }: { params: { login: string } }): React.JSX.Eleme
 						<div
 							className="rounded-circle bg-cover"
 							style={{
-								backgroundImage: `url("https://${window.location.hostname}:8000${user.avatar}")`,
+								backgroundImage: `url("${getAssetUrl(user.avatar)}")`,
 								backgroundSize: "cover",
 								backgroundPosition: "center center",
 								backgroundRepeat: "no-repeat",

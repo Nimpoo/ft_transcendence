@@ -3,6 +3,7 @@
 import { Dispatch, SetStateAction, createContext, useContext, useEffect, useState } from "react"
 import { useCookies } from "react-cookie"
 import toast from "react-hot-toast"
+import { API_URL } from "@/lib/api"
 
 
 interface Session extends User { // token undefied when setSession
@@ -40,7 +41,7 @@ export function SessionProvider({
 		if (cookies.session) {
 			const handleFetch = async () => {
 				const api = (url: string | URL | Request, method: "GET"|"POST"|"DELETE" = "GET", body?: BodyInit) =>
-					fetch(`https://${window.location.hostname}:8000${url}`, { headers: { Authorization: `Bearer ${cookies.session}` }, method, body })
+					fetch(`${API_URL}/api${url}`, { headers: { Authorization: `Bearer ${cookies.session}` }, method, body })
 
 				const response = await api("/users/me/")
 

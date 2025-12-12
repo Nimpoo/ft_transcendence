@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 
 import { useSession } from "@/providers/Session"
+import { WS_URL } from "@/lib/api"
 
 const GameContext = createContext<{
 	sendMessage: (message: any) => void,
@@ -60,7 +61,7 @@ export function GameProvider({
 		if (session)
 		{
 			const connect = () => {
-				ws = new WebSocket(`wss://${window.location.hostname}:8000/game/?token=${session.token}`)
+				ws = new WebSocket(`${WS_URL}/api/game/?token=${session.token}`)
 
 				ws.onopen = function(this, event) {
 					setWs(this)

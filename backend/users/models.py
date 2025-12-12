@@ -4,9 +4,9 @@ from django.db import models
 class User(models.Model):
     login = models.CharField(max_length=30, unique=True)
     display_name = models.CharField(max_length=30)
-    avatar = models.ImageField(null=True, blank=False, upload_to="avatars")
+    avatar = models.ImageField(null=True, blank=True, upload_to="avatars")
 
-    fortytwo_id = models.IntegerField(unique=True)
+    is_ephemeral = models.BooleanField(default=True)  # True = temporary session user
     dfa_secret = models.CharField(max_length=50, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

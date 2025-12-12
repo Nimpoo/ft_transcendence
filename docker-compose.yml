@@ -3,16 +3,15 @@ services:
   ping:
     build:
       context: frontend
-      args:
-        - NEXT_PUBLIC_REDIRECT_URI=${REDIRECT_URI}
-        - NEXT_PUBLIC_CLIENT_ID=${CLIENT_ID}
-        - CLIENT_SECRET=${CLIENT_SECRET}
     restart: always
 
   pong:
     build: backend
     environment:
       - JWT_SECRET=${JWT_SECRET}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
       - POSTGRES_HOST=${POSTGRES_HOST}
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}

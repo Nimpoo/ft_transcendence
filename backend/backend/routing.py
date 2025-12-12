@@ -5,6 +5,6 @@ from game.consumers import GameConsumer
 
 
 websocket_urlpatterns = [
-    path("users/", UserConsumer.as_asgi()),
-    path('game/', GameConsumer.as_asgi()),
+    path("api/users/", UserConsumer.as_asgi()),
+    path('api/game/', GameConsumer.as_asgi()),
 ]

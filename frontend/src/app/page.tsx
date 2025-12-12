@@ -1,10 +1,13 @@
 "use client"
 
 import { Ubuntu } from "next/font/google"
+import { useState } from "react"
 
 import Link from "next/link"
 import Image from "next/image"
 import CountUp from "react-countup"
+import { useCookies } from "react-cookie"
+import toast from "react-hot-toast"
 
 import "@/styles/Homepage.css"
 import "@/styles/Rainbow.css"
@@ -14,6 +17,7 @@ import { useSession } from "@/providers/Session"
 import FriendsList from "@/components/FriendsList"
 import UserSearchBar from "@/components/UserSearchBar"
 import History from "@/components/History"
+import { API_URL, getAssetUrl } from "@/lib/api"
 
 import Loading from "./loading"
 
@@ -25,6 +29,69 @@ const ubu = Ubuntu ({
 
 function Home(): React.JSX.Element {
 	const { session, status } = useSession()
+	const [username, setUsername] = useState("")
+	const [isLoading, setIsLoading] = useState(false)
+	const [cookies, setCookie] = useCookies(["session"])
+
+	const handleLogin = async () => {
+		if (!username.trim() || username.length < 2) {
+			toast.error("Username must be at least 2 characters")
+			return
+		}
+
+		setIsLoading(true)
+		try {
+			const response = await fetch(
+				`${API_URL}/api/users/`,
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ login: username.trim() })
+				}
+			)
+
+			const data = await response.json()
+
+			if (response.status !== 200) {
+				throw new Error(data.message || "Login failed")
+			}
+
+			// Handle 2FA if required
+			if (data["wait!"] === "yo I need dfa bro") {
+				const dfa = prompt("Enter your 2FA code:")
+				if (dfa) {
+					const dfaResponse = await fetch(
+						`${API_URL}/api/users/`,
+						{
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({ login: username.trim(), dfa })
+						}
+					)
+					const dfaData = await dfaResponse.json()
+					if (dfaResponse.status !== 200) {
+						throw new Error(dfaData.message || "2FA failed")
+					}
+					setCookie("session", dfaData.access_token, { sameSite: "strict", secure: true })
+				}
+			} else {
+				setCookie("session", data.access_token, { sameSite: "strict", secure: true })
+				if (data.login !== username.trim()) {
+					toast.success(`Logged in as ${data.login}`)
+				}
+			}
+		} catch (e: any) {
+			toast.error(e.message || "Something went wrong")
+		} finally {
+			setIsLoading(false)
+		}
+	}
+
+	const handleKeyPress = (e: React.KeyboardEvent) => {
+		if (e.key === "Enter") {
+			handleLogin()
+		}
+	}
 
 	if (status == "loading") {
 		return <Loading />
@@ -54,7 +121,7 @@ function Home(): React.JSX.Element {
 								<div
 									className="rounded-circle bg-cover"
 									style={{
-										backgroundImage: `url("https://${window.location.hostname}:8000${session.avatar}")`,
+										backgroundImage: `url("${getAssetUrl(session.avatar)}")`,
 										backgroundSize: "cover",
 										backgroundPosition: "center center",
 										backgroundRepeat: "no-repeat",
@@ -106,26 +173,29 @@ function Home(): React.JSX.Element {
 						<div className="col-7 col-xl-8 col-xxl-9">
 							<h1 className="fw-bold custom-font-size text-light">Welcome</h1>
 							<h1 className="fw-bold custom-font-size text-light">to our</h1>
-							<h1 className="fw-bold custom-font-size text-light">Final Project.</h1>
+							<h1 className="fw-bold custom-font-size text-light">Pong Game.</h1>
 						</div>
 						<div className="col-5 col-xl-4 col-xxl-3 align-items-center align-self-center mt-5">
-							{(process.env.NEXT_PUBLIC_CLIENT_ID && process.env.NEXT_PUBLIC_REDIRECT_URI &&
-								<Link href={`https://api.intra.42.fr/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_CLIENT_ID}&redirect_uri=${encodeURIComponent(process.env.NEXT_PUBLIC_REDIRECT_URI)}&response_type=code`}>
-									<button type="button" className="btn btn-light btn-outline-info btn-with-logo">
-										<Image className="logo"
-											src="/assets/svg/42-school_logo.svg"
-											width={24}
-											height={24}
-											alt="42 Logo"
-										/>
-										Continue with 42
-									</button>
-								</Link>
-							) || (
-								<button disabled type="button" className="btn btn-light btn-outline-info btn-with-logo">
-									Client ID not defined
+							<div className="login-form d-flex flex-column gap-3">
+								<input
+									type="text"
+									className="form-control"
+									placeholder="Enter your username"
+									value={username}
+									onChange={(e) => setUsername(e.target.value)}
+									onKeyPress={handleKeyPress}
+									maxLength={20}
+									disabled={isLoading}
+								/>
+								<button
+									type="button"
+									className="btn btn-primary btn-lg"
+									onClick={handleLogin}
+									disabled={isLoading || username.length < 2}
+								>
+									{isLoading ? "Loading..." : "Play Now"}
 								</button>
-							)}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -136,3 +206,4 @@ function Home(): React.JSX.Element {
 }
 
 export default Home
+
