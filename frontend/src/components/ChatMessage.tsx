@@ -3,6 +3,7 @@
 import React, { useEffect } from "react"
 import { useSession } from "@/providers/Session"
 import "@/styles/ChatMessage.css"
+import { getAssetUrl } from "@/lib/api"
 
 function Message(
 	{
@@ -28,7 +29,7 @@ function Message(
 						className="rounded-circle bg-cover"
 						style={
 							{
-								backgroundImage: `url("https://${window.location.hostname}:8000${chat.sender.avatar}")`,
+								backgroundImage: `url("${getAssetUrl(chat.sender.avatar)}")`,
 								backgroundSize: "cover",
 								backgroundPosition: "center center",
 								backgroundRepeat: "no-repeat",
@@ -50,7 +51,7 @@ function Message(
 						className="rounded-circle bg-cover"
 						style={
 							{
-								backgroundImage: `url("https://${window.location.hostname}:8000${chat.sender.avatar}")`,
+								backgroundImage: `url("${getAssetUrl(chat.sender.avatar)}")`,
 								backgroundSize: "cover",
 								backgroundPosition: "center center",
 								backgroundRepeat: "no-repeat",

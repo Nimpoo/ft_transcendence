@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 
 import { useSession } from "@/providers/Session"
 import Loading from "@/app/loading"
+import { API_URL, getAssetUrl } from "@/lib/api"
 
 
 function FriendsList({
@@ -23,7 +24,7 @@ function FriendsList({
 		if (user)
 		{
 			const fetchFriendsList = async () => {
-				const response = await fetch(`https://${window.location.hostname}:8000/users/friends/?user=${user.id}`)
+				const response = await fetch(`${API_URL}/api/users/friends/?user=${user.id}`)
 
 				if (response.ok)
 				{
@@ -64,7 +65,7 @@ function FriendsList({
 		const [online, setOnline] = useState<boolean>()
 
 		useEffect(() => {
-			fetch(`https://${window.location.hostname}:8000/users/online/?user=${friend.id}`)
+			fetch(`${API_URL}/api/users/online/?user=${friend.id}`)
 				.then(response => response.json())
 				.then(data => setOnline(data["online"]))
 		}, [friend])
@@ -81,7 +82,7 @@ function FriendsList({
 					className="rounded-circle bg-cover m-2"
 					style={
 						{
-							backgroundImage: `url("https://${window.location.hostname}:8000${friend.avatar}")`,
+							backgroundImage: `url("${getAssetUrl(friend.avatar)}")`,
 							backgroundSize: "cover",
 							backgroundPosition: "center center",
 							backgroundRepeat: "no-repeat",
@@ -122,7 +123,7 @@ function FriendsList({
 					className="rounded-circle bg-cover m-2"
 					style={
 						{
-							backgroundImage: `url("https://${window.location.hostname}:8000${user.avatar}")`,
+							backgroundImage: `url("${getAssetUrl(user.avatar)}")`,
 							backgroundSize: "cover",
 							backgroundPosition: "center center",
 							backgroundRepeat: "no-repeat",

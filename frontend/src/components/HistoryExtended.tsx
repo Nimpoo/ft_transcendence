@@ -7,6 +7,7 @@ import { useSession } from "@/providers/Session"
 import "@/styles/profile/Profile.css"
 import Link from "next/link"
 import toast from "react-hot-toast"
+import { getAssetUrl } from "@/lib/api"
 
 function HistoryExtended({
 	user
@@ -78,7 +79,7 @@ function HistoryExtended({
 							<div
 								className="rounded-circle bg-cover"
 								style={{
-									backgroundImage: `url("https://${window.location.hostname}:8000${stat.player_1.avatar}")`,
+									backgroundImage: `url("${getAssetUrl(stat.player_1.avatar)}")`,
 									backgroundSize: "cover",
 									backgroundPosition: "center center",
 									backgroundRepeat: "no-repeat",
@@ -123,7 +124,7 @@ function HistoryExtended({
 							<div
 								className="rounded-circle bg-cover"
 								style={{
-									backgroundImage: `url("https://${window.location.hostname}:8000${stat.player_2.avatar}")`,
+									backgroundImage: `url("${getAssetUrl(stat.player_2.avatar)}")`,
 									backgroundSize: "cover",
 									backgroundPosition: "center center",
 									backgroundRepeat: "no-repeat",

@@ -13,6 +13,7 @@ import Loading from "../loading"
 import "@/styles/Chat.css"
 import toast from "react-hot-toast"
 import FriendRequestNotifications from "@/components/FriendRequestNotification"
+import { getAssetUrl } from "@/lib/api"
 
 
 function Chat(): React.JSX.Element {
@@ -244,7 +245,7 @@ function Chat(): React.JSX.Element {
 													className="rounded-circle bg-cover"
 													style={
 														{
-														backgroundImage: `url("https://${window.location.hostname}:8000${crspdt.avatar}")`,
+														backgroundImage: `url("${getAssetUrl(crspdt.avatar)}")`,
 														backgroundSize: "cover",
 														backgroundPosition: "center center",
 														backgroundRepeat: "no-repeat",
@@ -278,7 +279,7 @@ function Chat(): React.JSX.Element {
 													className="rounded-circle bg-cover"
 													style={
 														{
-															backgroundImage: `url("https://${window.location.hostname}:8000${selectedConversation.avatar}")`,
+															backgroundImage: `url("${getAssetUrl(selectedConversation.avatar)}")`,
 															backgroundSize: "cover",
 															backgroundPosition: "center center",
 															backgroundRepeat: "no-repeat",

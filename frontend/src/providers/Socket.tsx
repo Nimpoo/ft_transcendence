@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react"
 import { useSession } from "@/providers/Session"
 import toast from "react-hot-toast"
 import FriendRequestNotifications from "@/components/FriendRequestNotification"
+import { WS_URL } from "@/lib/api"
 
 const socketContext = createContext<WebSocket | undefined>(undefined)
 
@@ -24,7 +25,7 @@ export function SocketProvider({
 
 		if (session) {
 			const connectSocket = () => {
-				ws = new WebSocket(`wss://${window.location.hostname}:8000/users/?token=${session.token}`)
+				ws = new WebSocket(`${WS_URL}/api/users/?token=${session.token}`)
 
 				ws.onopen = function(this, event) {
 					setSocket(this)

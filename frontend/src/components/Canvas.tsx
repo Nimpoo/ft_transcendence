@@ -74,7 +74,7 @@ function Canvas({
 		<h3>The winner is ...</h3>
 		<h1>{
 			(score1 < 10 && score2 < 10)
-			? "Nobody, someone exit the game."
+			? "Nobody, someone left the game."
 			: winner
 		}</h1>
 	</div>

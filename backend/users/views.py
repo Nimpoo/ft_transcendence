@@ -1,4 +1,3 @@
-from django.core.files import File
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET
@@ -7,16 +6,15 @@ from django.views import View
 from django.db.models import Q
 from django.conf import settings
 
-import requests
-import json, re
+import json
+import re
+import secrets
 import jwt
 import pyotp
-import urllib.request
 
 from users.models import User
 from users.serializers import UserSerializer
 from utils.decorators import need_user
-from random_username.generate import generate_username
 from users.consumers import all_consumers
 
 
@@ -26,7 +24,7 @@ class Index(View):
         users = User.objects.all().order_by("id")[:10]
         return JsonResponse(list([UserSerializer(user).data for user in users]), safe=False)
 
-    def post(self, request: HttpRequest):  # Create user
+    def post(self, request: HttpRequest):  # Login with username only
         if len(request.body) == 0:
             return JsonResponse(
                 {"error": "Bad Request", "message": "Missing body."}, status=400
@@ -39,81 +37,56 @@ class Index(View):
                 {"error": "Bad Request", "message": "Body must be JSON."}, status=400
             )
 
-        token = body_payload.get("token")
+        login = body_payload.get("login", "").strip()
 
-        if token is None:
+        if not login or len(login) < 2 or len(login) > 20:
             return JsonResponse(
-                {"error": "Bad Request", "message": "Missing required fields."},
+                {"error": "Bad Request", "message": "Login must be 2-20 characters."},
                 status=400,
             )
 
-        if not re.match(r'^[ -~]+$', token):
+        if not re.match(r'^[a-zA-Z0-9_-]+$', login):
             return JsonResponse(
-                {"error": "Bad Request", "message": "There is invalid char(s) in token."},
-                status=400
+                {"error": "Bad Request", "message": "Login can only contain letters, numbers, _ and -."},
+                status=400,
             )
 
-        response = requests.get(
-            "https://api.intra.42.fr/v2/me",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        if response.status_code != 200:
-            return JsonResponse(
-                {"error": "Forbidden", "message": "The given token is not valid."},
-                status=403,
-            )
-
+        # Try to get existing user or create new one
         try:
-            data = response.json()
-        except ValueError:
-            return JsonResponse(
-                {"error": "Gone", "message": "Something went wrong, try again later."},
-                status=410,
-            )
-
-        fortytwo_id = data.get("id")
-        if fortytwo_id is None:
-            return JsonResponse(
-                {"error": "WTF??", "message": "no id were given in fortytwo response"},
-                status=403,
-            )
-
-        user, created = User.objects.get_or_create(
-            login=data.get("login") or generate_username()[0], fortytwo_id=fortytwo_id
-        )
-
-        if created:
-            user.display_name = user.login
-
-            data_image = data.get("image")
-            if data_image:
-                default = data_image.get("link")
-                if default:
-                    result = urllib.request.urlretrieve(default)
-
-                    with open(result[0], "rb") as img:
-                        user.avatar.save(f"{user.login}.jpg", File(img))
-
-            user.save()
-
-        if user.dfa_secret:
-            dfa = body_payload.get("dfa")
-            if dfa is None:
-                return JsonResponse(
-                    {"wait!": "yo I need dfa bro"}
+            user = User.objects.get(login=login)
+            # If user exists and is ephemeral, generate a unique username
+            if user.is_ephemeral:
+                suffix = secrets.token_hex(3)
+                new_login = f"{login[:16]}_{suffix}"
+                user = User.objects.create(
+                    login=new_login,
+                    display_name=new_login,
+                    is_ephemeral=True
                 )
-
-            if not pyotp.TOTP(user.dfa_secret).verify(dfa):
-                return JsonResponse(
-                    {"error": "dfa", "message": "Digits not correct."}, status=401
-                )
+            # If user exists and is NOT ephemeral (has 2FA), check 2FA
+            elif user.dfa_secret:
+                dfa = body_payload.get("dfa")
+                if dfa is None:
+                    return JsonResponse({"wait!": "yo I need dfa bro"})
+                if not pyotp.TOTP(user.dfa_secret).verify(dfa):
+                    return JsonResponse(
+                        {"error": "dfa", "message": "Digits not correct."}, status=401
+                    )
+        except User.DoesNotExist:
+            # Create new ephemeral user
+            user = User.objects.create(
+                login=login,
+                display_name=login,
+                is_ephemeral=True
+            )
 
         return JsonResponse(
             {
                 "access_token": jwt.encode(
                     {"id": user.id},
                     settings.JWT_SECRET,
-                )
+                ),
+                "login": user.login,  # Return actual login (may have suffix)
             }
         )
 
